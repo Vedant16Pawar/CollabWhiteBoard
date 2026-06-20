@@ -1,0 +1,44 @@
+# Python / Server virtual environments and bytecode
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# SQLite databases
+*.db
+*.sqlite3
+server/collab.db
+collab.db
+
+# Node.js / Frontend dependencies and distribution files
+node_modules/
+client/node_modules/
+dist/
+client/dist/
+*.log
+
+# Environment files (containing secrets)
+.env
+.env.local
+.env.development
+.env.test
+.env.production
+.env.*.local
+
+# IDEs and editors configurations
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+
+# OS generated files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+
+AGENTS.md

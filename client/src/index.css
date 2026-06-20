@@ -1,0 +1,346 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+/* ── CSS Reset & Variables ─────────────────────────────────────────────── */
+:root {
+  /* Surface colors */
+  --bg-primary: #0a0a14;
+  --bg-secondary: rgba(15, 15, 25, 0.85);
+  --bg-surface: rgba(20, 20, 35, 0.6);
+  --bg-hover: rgba(255, 255, 255, 0.06);
+  --bg-active: rgba(255, 255, 255, 0.1);
+
+  /* Accent */
+  --accent-indigo: #6366f1;
+  --accent-purple: #a855f7;
+  --accent-gradient: linear-gradient(135deg, rgba(99, 102, 241, 0.35), rgba(168, 85, 247, 0.35));
+  --accent-glow: 0 0 20px rgba(99, 102, 241, 0.25), 0 0 40px rgba(168, 85, 247, 0.1);
+
+  /* Text */
+  --text-primary: #e2e8f0;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  /* Border */
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-accent: rgba(99, 102, 241, 0.3);
+
+  /* Canvas */
+  --canvas-bg: #0d0d1a;
+  --canvas-dot: rgba(255, 255, 255, 0.04);
+
+  /* Sizing */
+  --toolbar-width: 64px;
+
+  /* Typography */
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+/* ── App Layout ────────────────────────────────────────────────────────── */
+.app-container {
+  display: flex;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ── Canvas Area ───────────────────────────────────────────────────────── */
+.canvas-area {
+  flex: 1;
+  position: relative;
+  margin-left: var(--toolbar-width);
+  background-color: var(--canvas-bg);
+  /* Dot grid pattern */
+  background-image: radial-gradient(circle, var(--canvas-dot) 1px, transparent 1px);
+  background-size: 24px 24px;
+  overflow: hidden;
+}
+
+/* ── Toolbar ───────────────────────────────────────────────────────────── */
+.toolbar {
+  width: var(--toolbar-width);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 0;
+  background: var(--bg-secondary);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-right: 1px solid var(--border-subtle);
+  z-index: 100;
+  flex-shrink: 0;
+  gap: 4px;
+  position: relative;
+}
+
+.toolbar::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 1px;
+  height: 100%;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgba(99, 102, 241, 0.15) 30%,
+    rgba(168, 85, 247, 0.15) 70%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+.toolbar-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 0 12px;
+}
+
+.toolbar-divider {
+  width: 32px;
+  height: 1px;
+  background: var(--border-subtle);
+  margin: 8px 0;
+  border-radius: 1px;
+}
+
+.toolbar-spacer {
+  flex: 1;
+}
+
+/* ── Tool Buttons ──────────────────────────────────────────────────────── */
+.tool-btn {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  color: var(--text-secondary);
+  outline: none;
+}
+
+.tool-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  transform: scale(1.05);
+}
+
+.tool-btn.active {
+  background: var(--accent-gradient);
+  color: var(--text-primary);
+  box-shadow: var(--accent-glow);
+}
+
+.tool-btn:active {
+  transform: scale(0.95);
+}
+
+.tool-btn svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+/* ── Tooltip ───────────────────────────────────────────────────────────── */
+.tool-btn .tooltip {
+  position: absolute;
+  left: calc(100% + 12px);
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(15, 15, 25, 0.95);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 6px 10px;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 150ms ease, transform 150ms ease;
+  transform: translateY(-50%) translateX(-4px);
+  backdrop-filter: blur(12px);
+  z-index: 1000;
+}
+
+.tool-btn .tooltip .shortcut {
+  color: var(--text-muted);
+  margin-left: 8px;
+  font-size: 11px;
+  font-weight: 400;
+  padding: 1px 5px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 4px;
+}
+
+.tool-btn:hover .tooltip {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+/* ── Color Swatches ────────────────────────────────────────────────────── */
+.color-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  padding: 0 8px;
+}
+
+.color-swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: all 200ms ease;
+  outline: none;
+}
+
+.color-swatch:hover {
+  transform: scale(1.15);
+}
+
+.color-swatch.active {
+  border-color: var(--text-primary);
+  box-shadow: 0 0 0 2px var(--bg-primary), 0 0 0 4px currentColor;
+}
+
+/* ── Stroke Width ──────────────────────────────────────────────────────── */
+.stroke-options {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.stroke-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition: all 200ms ease;
+  outline: none;
+}
+
+.stroke-btn:hover {
+  background: var(--bg-hover);
+}
+
+.stroke-btn.active {
+  background: var(--bg-active);
+}
+
+.stroke-dot {
+  border-radius: 50%;
+  background: var(--text-secondary);
+}
+
+.stroke-btn.active .stroke-dot {
+  background: var(--text-primary);
+}
+
+/* ── Zoom Indicator ────────────────────────────────────────────────────── */
+.zoom-indicator {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 4px 0;
+  letter-spacing: 0.5px;
+  user-select: none;
+}
+
+/* ── Delete Button ─────────────────────────────────────────────────────── */
+.tool-btn.delete-btn {
+  color: var(--text-muted);
+}
+
+.tool-btn.delete-btn:not(:disabled):hover {
+  color: #f87171;
+  background: rgba(248, 113, 113, 0.1);
+}
+
+.tool-btn.delete-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ── Text Editing Overlay ──────────────────────────────────────────────── */
+.text-edit-overlay {
+  position: absolute;
+  z-index: 200;
+}
+
+.text-edit-overlay textarea {
+  border: 2px solid var(--accent-indigo);
+  border-radius: 4px;
+  background: rgba(15, 15, 25, 0.9);
+  color: var(--text-primary);
+  font-family: 'Inter', sans-serif;
+  resize: none;
+  outline: none;
+  overflow: hidden;
+  padding: 2px 4px;
+  box-shadow: var(--accent-glow);
+}
+
+/* ── Scrollbar ─────────────────────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--bg-active);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* ── Selection ─────────────────────────────────────────────────────────── */
+::selection {
+  background: rgba(99, 102, 241, 0.3);
+}

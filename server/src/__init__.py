@@ -1,0 +1,1 @@
+# CollabWhiteBoard server package
